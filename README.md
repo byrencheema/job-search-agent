@@ -441,7 +441,7 @@ MIT License - Feel free to use this for learning, projects, or your actual job s
 
 - **Issues:** [GitHub Issues](https://github.com/byrencheema/job-search-agent/issues)
 - **Discussions:** [GitHub Discussions](https://github.com/byrencheema/job-search-agent/discussions)
-- **Workshop Discord:** [Join here]
+- **Workshop Discord:** Ask your workshop facilitator for the invite link
 - **Office Hours:** Fridays 2-4 PM at UCI
 
 ---
