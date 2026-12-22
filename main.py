@@ -117,8 +117,10 @@ def save_final_report(crew_output, role: str, location: str) -> Path:
         f.write("---\n\n")
         f.write("## Full Report\n\n")
 
-        # Write the crew output
-        f.write(str(crew_output))
+        # str(crew_output) is only the last agent's output, so write every task
+        titles = ["Job Search Results", "Skills Development Roadmap", "Interview Preparation", "Career Strategy"]
+        for title, task_output in zip(titles, crew_output.tasks_output, strict=True):
+            f.write(f"# {title}\n\n{task_output.raw}\n\n")
 
         f.write("\n\n---\n\n")
         f.write("*Generated with ❤️ by UC Irvine Claude Builder Club*\n")
