@@ -22,7 +22,10 @@ load_dotenv()
 
 # Anthropic Claude API Configuration
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
-CLAUDE_MODEL = "anthropic/claude-sonnet-5"
+CLAUDE_MODEL = "anthropic/claude-sonnet-5-6"
+
+# Max tokens per response. Thinking counts toward this, so leave plenty of room.
+CLAUDE_MAX_TOKENS = 16000
 
 # Adzuna Job Search API Configuration
 ADZUNA_APP_ID = os.getenv("ADZUNA_APP_ID")
@@ -169,6 +172,7 @@ __all__ = [
     # API Settings
     "ANTHROPIC_API_KEY",
     "CLAUDE_MODEL",
+    "CLAUDE_MAX_TOKENS",
     "ADZUNA_APP_ID",
     "ADZUNA_API_KEY",
     "ADZUNA_BASE_URL",

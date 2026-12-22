@@ -24,6 +24,7 @@ from crewai import Agent, LLM
 
 from src.config import (
     CLAUDE_MODEL,
+    CLAUDE_MAX_TOKENS,
     AGENT_VERBOSE,
     AGENT_ALLOW_DELEGATION,
     AGENT_MEMORY,
@@ -35,11 +36,27 @@ from src.tools import search_jobs
 # LLM CONFIGURATION
 # =============================================================================
 
+class ClaudeLLM(LLM):
+    """
+    CrewAI LLM that never ends a conversation on an assistant message.
+
+    CrewAI adds tool results as assistant messages, but newer Claude models
+    reject requests that end that way.
+    See https://github.com/crewAIInc/crewAI/issues/4798
+    """
+
+    def _format_messages_for_provider(self, messages):
+        messages = super()._format_messages_for_provider(messages)
+        if messages[-1]["role"] == "assistant":
+            return [*messages, {"role": "user", "content": "Please continue."}]
+        return messages
+
+
 # Initialize the Claude LLM that powers all our agents
-# Using CrewAI's LLM wrapper for simplified configuration
-llm = LLM(
+# Newer Claude models reject the temperature setting, so don't add it here
+llm = ClaudeLLM(
     model=CLAUDE_MODEL,
-    temperature=0.7,  # Balanced creativity and consistency
+    max_tokens=CLAUDE_MAX_TOKENS,
 )
 
 
