@@ -46,13 +46,13 @@ goal=(
 
 ```python
 # Faster, cheaper
-CLAUDE_MODEL = "claude-haiku-4-5-20250815"
+CLAUDE_MODEL = "anthropic/claude-haiku-5-5"
 
 # Default (balanced)
-CLAUDE_MODEL = "claude-sonnet-4-5-20251022"
+CLAUDE_MODEL = "anthropic/claude-sonnet-5-6"
 
 # Most powerful
-CLAUDE_MODEL = "claude-opus-4-20250514"
+CLAUDE_MODEL = "anthropic/claude-opus-5-6"
 ```
 
 ## Add a New Agent

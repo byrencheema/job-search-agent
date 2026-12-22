@@ -72,7 +72,7 @@ That's it! The system will:
 2. Analyze required skills
 3. Generate interview prep materials
 4. Provide career strategy advice
-5. Save everything to `outputs/job_search_report_[timestamp].txt`
+5. Save everything to `outputs/job_search_report_[timestamp].md`
 
 ---
 
@@ -181,7 +181,7 @@ The system runs for 3-5 minutes, showing:
 ### Output Files
 
 All outputs saved to `outputs/` folder:
-- `job_search_report_[timestamp].txt` - **Full combined report**
+- `job_search_report_[timestamp].md` - **Full combined report**
 - `job_search_[timestamp].txt` - Job listings only
 - `skills_analysis_[timestamp].txt` - Skills roadmap only
 - `interview_prep_[timestamp].txt` - Interview questions only
@@ -232,9 +232,9 @@ Using a different Claude model:
 
 ```python
 # src/config.py
-CLAUDE_MODEL = "claude-opus-4-20250514"  # More powerful but slower
+CLAUDE_MODEL = "anthropic/claude-opus-5-6"  # More powerful but slower
 # or
-CLAUDE_MODEL = "claude-haiku-4-5-20250815"  # Faster and cheaper
+CLAUDE_MODEL = "anthropic/claude-haiku-5-5"  # Faster and cheaper
 ```
 
 ---
@@ -368,7 +368,7 @@ All agents use **Claude (Anthropic)** as their LLM brain.
 
 - **CrewAI** - Multi-agent orchestration framework
 - **LangChain** - LLM framework integration layer
-- **Anthropic Claude** - Latest Sonnet 4.5 model for reasoning
+- **Anthropic Claude** - Sonnet 5.6 model for reasoning
 - **Adzuna API** - Real job search data
 - **Python 3.10+** - Modern Python with type hints
 
