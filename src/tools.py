@@ -28,6 +28,7 @@ from src.config import (
     API_TIMEOUT,
     API_MAX_RETRIES,
     API_RETRY_DELAY,
+    MIN_SALARY,
 )
 
 
@@ -283,6 +284,8 @@ See the .env.example file for details.
         "where": location,
         "content-type": "application/json",
     }
+    if MIN_SALARY:
+        params["salary_min"] = MIN_SALARY
 
     print(f"\n🔍 Searching for {num_results} '{role}' jobs in {location}...")
 

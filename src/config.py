@@ -43,6 +43,19 @@ DEFAULT_JOB_ROLE = "Software Engineering Intern"
 DEFAULT_LOCATION = "Los Angeles"
 DEFAULT_NUM_RESULTS = 5  # Number of job listings to retrieve
 
+# Minimum yearly salary in dollars, or None for no minimum
+# Adzuna estimates the salary when a listing doesn't include one
+MIN_SALARY = None  # e.g., 120000
+
+# Optional: tell the agents about yourself to get advice that fits you
+# Leave any field blank to skip it. Don't commit personal details to a public repo!
+CANDIDATE_PROFILE = {
+    "Experience": "",  # e.g., "Junior CS student, one summer internship"
+    "Skills": "",  # e.g., "Python, SQL, React"
+    "Achievements": "",  # e.g., "Built a club app with 300 users"
+    "Dealbreakers": "",  # e.g., "No relocation, travel under 20%"
+}
+
 # =============================================================================
 # AGENT CONFIGURATION
 # =============================================================================
@@ -130,6 +143,9 @@ def validate_config() -> tuple[bool, list[str]]:
     if DEFAULT_NUM_RESULTS < 1 or DEFAULT_NUM_RESULTS > 50:
         errors.append("DEFAULT_NUM_RESULTS must be between 1 and 50.")
 
+    if MIN_SALARY is not None and (not isinstance(MIN_SALARY, int) or MIN_SALARY < 1):
+        errors.append("MIN_SALARY must be a whole number like 120000, or None.")
+
     # Validate model name
     if not CLAUDE_MODEL or not CLAUDE_MODEL.startswith("anthropic/"):
         errors.append("CLAUDE_MODEL must be a valid Claude model name with 'anthropic/' prefix.")
@@ -182,6 +198,8 @@ __all__ = [
     "DEFAULT_JOB_ROLE",
     "DEFAULT_LOCATION",
     "DEFAULT_NUM_RESULTS",
+    "MIN_SALARY",
+    "CANDIDATE_PROFILE",
 
     # Agent Settings
     "AGENT_VERBOSE",

@@ -213,6 +213,20 @@ def test_search_jobs_special_characters(mock_get):
     assert query["app_key"] == ["test_key"]
 
 
+@pytest.mark.parametrize("min_salary", [None, 120000])
+@patch('src.tools._make_api_request_with_retry')
+@patch('src.tools.ADZUNA_APP_ID', 'test_id')
+@patch('src.tools.ADZUNA_API_KEY', 'test_key')
+def test_search_jobs_min_salary(mock_api_request, min_salary):
+    """Test that the salary filter is only sent when it is set."""
+    mock_api_request.return_value = {"count": 0, "results": []}
+
+    with patch('src.tools.MIN_SALARY', min_salary):
+        search_jobs.func(role="Data Scientist", location="Los Angeles", num_results=1)
+
+    assert mock_api_request.call_args.args[1].get("salary_min") == min_salary
+
+
 @patch('src.tools.requests.get')
 @patch('src.tools.ADZUNA_APP_ID', 'test_id')
 @patch('src.tools.ADZUNA_API_KEY', 'secret_key')

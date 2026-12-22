@@ -26,7 +26,7 @@ from pathlib import Path
 from crewai import Task
 from crewai.tasks.task_output import TaskOutput
 
-from src.config import OUTPUT_DIR
+from src.config import CANDIDATE_PROFILE, OUTPUT_DIR
 
 
 # =============================================================================
@@ -36,6 +36,24 @@ from src.config import OUTPUT_DIR
 def get_timestamp() -> str:
     """Get current timestamp in a readable format."""
     return datetime.now().strftime("%Y%m%d_%H%M%S")
+
+
+def format_candidate_profile(profile: dict[str, str]) -> str:
+    """Turn the filled-in profile fields into a prompt section, or "" if all are blank."""
+    lines = [f"- {field}: {value.strip()}" for field, value in profile.items() if value.strip()]
+    if not lines:
+        return ""
+
+    details = "\n".join(lines)
+    return f"""
+<candidate_profile>
+{details}
+</candidate_profile>
+
+Tailor your work to this candidate. Point out any job that conflicts with their
+dealbreakers. Never invent experience or achievements they didn't list.
+Keep the Job Search Tool's role input a short job title, without adding their skills.
+"""
 
 
 def create_task_callback(task_name: str):
@@ -662,13 +680,20 @@ def create_all_tasks(
         role=role
     )
 
-    # Return in execution order
-    return [
+    tasks = [
         job_search_task,
         skills_task,
         interview_task,
         career_task,
     ]
+
+    # Give every agent the candidate's background
+    profile = format_candidate_profile(CANDIDATE_PROFILE)
+    for task in tasks:
+        task.description += profile
+
+    # Return in execution order
+    return tasks
 
 
 # =============================================================================
