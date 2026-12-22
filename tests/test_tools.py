@@ -14,6 +14,8 @@ Workshop: Intro to AI Agents (October 20, 2025)
 """
 
 import pytest
+import requests
+from urllib.parse import parse_qs, urlparse
 from unittest.mock import patch, MagicMock
 
 from src.tools import search_jobs, _validate_search_input, _format_job_listing
@@ -192,6 +194,40 @@ def test_search_jobs_success(mock_api_request):
     assert "Data Scientist" in result
     assert "Tech Company" in result
     assert "Startup Inc" in result
+    assert result.count("Successfully found") == 1
+    assert result.index("Successfully found") < result.index("[Job 1/2]") < result.index("[Job 2/2]")
+
+
+@patch('src.tools.requests.get')
+@patch('src.tools.ADZUNA_APP_ID', 'test_id')
+@patch('src.tools.ADZUNA_API_KEY', 'test_key')
+def test_search_jobs_special_characters(mock_get):
+    """Test that characters like + and & reach the API intact."""
+    mock_get.return_value.json.return_value = {"count": 0, "results": []}
+
+    search_jobs.func(role="C++ R&D Engineer", location="Los Angeles", num_results=1)
+
+    request = requests.Request("GET", mock_get.call_args.args[0], params=mock_get.call_args.kwargs["params"])
+    query = parse_qs(urlparse(request.prepare().url).query)
+    assert query["what"] == ["C++ R&D Engineer"]
+    assert query["app_key"] == ["test_key"]
+
+
+@patch('src.tools.requests.get')
+@patch('src.tools.ADZUNA_APP_ID', 'test_id')
+@patch('src.tools.ADZUNA_API_KEY', 'secret_key')
+def test_search_jobs_error_hides_api_key(mock_get, capsys):
+    """Test that a failed request doesn't print the API key."""
+    response = requests.Response()
+    response.status_code = 401
+    response.reason = "Unauthorized"
+    response.url = "https://api.adzuna.com/?app_key=secret_key"
+    mock_get.return_value = response
+
+    result = search_jobs.func(role="Data Scientist", location="Los Angeles", num_results=1)
+
+    assert "Failed to fetch" in result
+    assert "secret_key" not in capsys.readouterr().out
 
 
 @patch('src.tools._make_api_request_with_retry')

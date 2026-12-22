@@ -37,6 +37,7 @@ from src.config import (
 
 def _make_api_request_with_retry(
     url: str,
+    params: Optional[Dict[str, Any]] = None,
     max_retries: int = API_MAX_RETRIES,
     timeout: int = API_TIMEOUT
 ) -> Optional[Dict[str, Any]]:
@@ -46,7 +47,8 @@ def _make_api_request_with_retry(
     Following best practice: Graceful error handling for production systems.
 
     Args:
-        url: The full URL to request
+        url: The URL to request
+        params: Query parameters (requests handles the URL encoding)
         max_retries: Maximum number of retry attempts
         timeout: Request timeout in seconds
 
@@ -55,12 +57,12 @@ def _make_api_request_with_retry(
     """
     for attempt in range(max_retries):
         try:
-            response = requests.get(url, timeout=timeout)
+            response = requests.get(url, params=params, timeout=timeout)
             response.raise_for_status()  # Raises HTTPError for bad status codes
             return response.json()
 
-        except requests.exceptions.HTTPError as e:
-            # HTTP errors (4xx, 5xx)
+        except requests.exceptions.HTTPError:
+            # HTTP errors (4xx, 5xx). Don't print the exception: its URL contains the API key
             if response.status_code == 429:  # Rate limit
                 print(f"⚠️  Rate limited. Waiting {API_RETRY_DELAY}s before retry {attempt + 1}/{max_retries}...")
                 time.sleep(API_RETRY_DELAY)
@@ -70,7 +72,7 @@ def _make_api_request_with_retry(
                 time.sleep(API_RETRY_DELAY)
                 continue
             else:
-                print(f"❌ HTTP Error {response.status_code}: {str(e)}")
+                print(f"❌ HTTP Error {response.status_code}: {response.reason}")
                 return None
 
         except requests.exceptions.Timeout:
@@ -92,7 +94,7 @@ def _make_api_request_with_retry(
                 return None
 
         except requests.exceptions.RequestException as e:
-            print(f"❌ Request error: {str(e)}")
+            print(f"❌ Request error: {type(e).__name__}")
             return None
 
         except json.JSONDecodeError:
@@ -272,15 +274,15 @@ See the .env.example file for details.
     # -------------------------------------------------------------------------
 
     # Adzuna API documentation: https://developer.adzuna.com/docs/search
-    url = (
-        f"{ADZUNA_BASE_URL}/{ADZUNA_COUNTRY}/search/1"
-        f"?app_id={ADZUNA_APP_ID}"
-        f"&app_key={ADZUNA_API_KEY}"
-        f"&results_per_page={num_results}"
-        f"&what={role}"
-        f"&where={location}"
-        f"&content-type=application/json"
-    )
+    url = f"{ADZUNA_BASE_URL}/{ADZUNA_COUNTRY}/search/1"
+    params = {
+        "app_id": ADZUNA_APP_ID,
+        "app_key": ADZUNA_API_KEY,
+        "results_per_page": num_results,
+        "what": role,
+        "where": location,
+        "content-type": "application/json",
+    }
 
     print(f"\n🔍 Searching for {num_results} '{role}' jobs in {location}...")
 
@@ -288,7 +290,7 @@ See the .env.example file for details.
     # Step 4: Make API request with retry logic
     # -------------------------------------------------------------------------
 
-    jobs_data = _make_api_request_with_retry(url)
+    jobs_data = _make_api_request_with_retry(url, params)
 
     if jobs_data is None:
         return """
@@ -326,6 +328,7 @@ Suggestions:
 
     # Combine all jobs with metadata
     total_count = jobs_data.get('count', len(results))
+    separator = f"\n\n{'=' * 80}\n\n"
     output = f"""
 ✅ Successfully found {len(results)} job listings (out of {total_count} total matches)
 
@@ -336,9 +339,8 @@ Search Parameters:
 Job Listings:
 {"=" * 80}
 
-{"=" * 80}
-
-""".join(formatted_jobs)
+{separator.join(formatted_jobs)}
+"""
 
     print(f"✅ Found {len(results)} job listings!")
 
