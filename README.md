@@ -209,6 +209,23 @@ DEFAULT_LOCATION = "New York"
 DEFAULT_NUM_RESULTS = 10
 ```
 
+### Add Your Profile
+
+Fill in `CANDIDATE_PROFILE` in `src/config.py` so the agents tailor their advice to you, and set `MIN_SALARY` to filter out lower-paying jobs. Both are optional.
+
+```python
+MIN_SALARY = 120000
+
+CANDIDATE_PROFILE = {
+    "Experience": "5 years as a project manager",
+    "Skills": "Agile, SQL, stakeholder management",
+    "Achievements": "Led a 12-person team that shipped 2 months early",
+    "Dealbreakers": "No relocation, travel under 20%",
+}
+```
+
+If your fork is public, don't commit your personal details.
+
 ### Modify Agent Behavior
 
 Want agents to focus on different things? Edit agent backstories in `src/agents.py`:
@@ -433,6 +450,7 @@ MIT License - Feel free to use this for learning, projects, or your actual job s
 - **Anthropic** - For Claude and excellent documentation
 - **CrewAI** - For making multi-agent systems accessible
 - **Adzuna** - For providing free job search API access
+- **[IronSpideyX51](https://github.com/IronSpideyX51)** - For the candidate profile idea. [Their fork](https://github.com/IronSpideyX51/job-search-agent) adds a scored Excel job tracker for longer searches
 - **All workshop participants** - For being awesome!
 
 ---
